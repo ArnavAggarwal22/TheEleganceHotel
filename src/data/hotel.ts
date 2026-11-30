@@ -21,10 +21,17 @@ import sukhna from '@/assets/nearby/Sukhnalake.jpg';
 import rockGarden from '@/assets/nearby/RockGarden.jpg';
 import roseGarden from '@/assets/nearby/RoseGarden.jpg';
 import elante from '@/assets/nearby/ElanteMall.jpg';
+import { BUSINESS, DISTANCES, GOOGLE, HERO_PHOTO } from '@/seo/site';
 
 /** Unsplash helper – keeps photo URLs short and consistently sized. */
 const u = (id: string, w = 1600) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=80&w=${w}`;
+
+/** Responsive widths for an Unsplash photo (the browser picks the smallest that fits the screen). */
+export const srcSetFor = (src: string, widths = [640, 960, 1280, 1920]) =>
+  src.includes('images.unsplash.com')
+    ? widths.map((w) => `${src.replace(/([?&])w=\d+/, `$1w=${w}`).replace('q=80', 'q=75')} ${w}w`).join(', ')
+    : undefined;
 
 export const HOTEL = {
   name: 'The Elegance Hotel',
@@ -36,25 +43,21 @@ export const HOTEL = {
   phoneTel: '+918146830484',
   whatsapp: '918146830484',
   addressLines: [
-    'Ambala Chandigarh Highway, near PNB Bank',
-    'Patiala Chowk, Zirakpur',
-    'Punjab – 140603',
+    'NH 152, Ambala–Chandigarh Expressway',
+    'near PNB Bank, Patiala Chowk',
+    'Zirakpur, Punjab 140603',
   ],
-  addressOneLine:
-    'Ambala Chandigarh Highway, near PNB Bank, Patiala Chowk, Zirakpur, Punjab – 140603',
-  mapQuery: 'Patiala Chowk, Ambala Chandigarh Highway, Zirakpur, Punjab 140603',
+  addressOneLine: BUSINESS.addressDisplay,
   checkIn: '12:00 PM',
   checkOut: '11:00 AM',
   /** GST on hotel room tariff up to ₹7,500 per night. */
   gstRate: 0.05,
 };
 
-export const mapsEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(
-  HOTEL.mapQuery,
-)}&z=15&output=embed`;
-export const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  HOTEL.mapQuery,
-)}`;
+/** Map and Google links live in src/seo/site.ts (one place for the official listing). */
+export const mapsEmbedUrl = GOOGLE.embed;
+export const mapsLink = GOOGLE.maps;
+export const directionsLink = GOOGLE.directions;
 export const whatsappLink = (text = `Hello ${HOTEL.fullName}, I'd like to enquire about a stay.`) =>
   `https://wa.me/${HOTEL.whatsapp}?text=${encodeURIComponent(text)}`;
 
@@ -62,7 +65,7 @@ export const whatsappLink = (text = `Hello ${HOTEL.fullName}, I'd like to enquir
 
 export const IMAGES = {
   hero: [
-    u('1566665797739-1674de7a421a', 2400),
+    HERO_PHOTO,
     u('1590490360182-c33d57733427', 2400),
     u('1590381105924-c72589b9ef3f', 2400),
   ],
@@ -234,7 +237,7 @@ export const COLLECTION: CollectionHotel[] = [
     id: 'elegance',
     name: 'The Elegance Hotel',
     label: 'Newest Address',
-    location: 'Ambala Chandigarh Highway, Patiala Chowk, Zirakpur, Punjab 140603',
+    location: 'NH 152, Ambala–Chandigarh Expressway, Patiala Chowk, Zirakpur, Punjab 140603',
     description:
       'Our most refined property yet — elegant Deluxe and Super Deluxe rooms at Patiala Chowk, perfectly placed for Chandigarh, the airport and the hills.',
     image: u('1590381105924-c72589b9ef3f', 1400),
@@ -288,23 +291,26 @@ export const TESTIMONIALS = [
 
 /* ─────────────────────────── Location ─────────────────────────── */
 
+/** Road distances from the hotel, measured on map data (see DISTANCES in src/seo/site.ts). */
 export const NEARBY = [
-  { name: 'Elante Mall', distance: '≈ 10 km', desc: 'Premium shopping, dining and cinema.', image: elante },
-  { name: 'Rose Garden', distance: '≈ 14 km', desc: "One of Asia's largest rose gardens.", image: roseGarden },
-  { name: 'Sukhna Lake', distance: '≈ 16 km', desc: 'Sunset walks and boating by the Shivaliks.', image: sukhna },
-  { name: 'Rock Garden', distance: '≈ 17 km', desc: "Nek Chand's iconic sculpture garden.", image: rockGarden },
+  { name: 'Elante Mall', distance: '≈ 7 km by road', desc: 'Shopping, dining and cinema.', image: elante },
+  { name: 'Sukhna Lake', distance: '≈ 12 km by road', desc: 'Lakeside walks and boating by the Shivaliks.', image: sukhna },
+  { name: 'Rose Garden', distance: '≈ 13 km by road', desc: "Zakir Hussain Rose Garden in Sector 16.", image: roseGarden },
+  { name: 'Rock Garden', distance: '≈ 15 km by road', desc: "Nek Chand's sculpture garden.", image: rockGarden },
 ];
 
-export const TRAVEL_TIMES = [
-  { place: 'Chandigarh International Airport', time: '≈ 20 min' },
-  { place: 'Chandigarh Railway Station', time: '≈ 25 min' },
-  { place: 'Chandigarh City Centre', time: '≈ 25 min' },
-  { place: 'Kasauli & Shimla Highway', time: 'Direct access' },
-];
+/** Short list for the contact card (approximate road distances). */
+export const TRAVEL_TIMES = DISTANCES.filter((d) =>
+  ['Chandigarh Railway Station', 'Panchkula (Sector 5)', 'Sector 17, Chandigarh', 'Mohali (Phase 7)'].includes(d.place),
+).map((d) => ({ place: d.place, time: `≈ ${d.km} km` }));
 
 /* ─────────────────────────── Gallery ─────────────────────────── */
 
-export const GALLERY = [
+/**
+ * Stock photography (Unsplash) until the hotel's own photos are added. Alt text says so, so the
+ * images are never presented as the property itself. Replace with real photos (see docs/SEO-REPORT.md).
+ */
+const GALLERY_ITEMS = [
   { src: u('1590381105924-c72589b9ef3f', 1400), category: 'Interiors', title: 'Lobby Lounge' },
   { src: u('1590490360182-c33d57733427', 1400), category: 'Rooms', title: 'Super Deluxe Room' },
   { src: u('1414235077428-338989a2e8c0', 1400), category: 'Dining', title: 'The Dining Room' },
@@ -318,3 +324,5 @@ export const GALLERY = [
   { src: u('1631049307264-da0ec9d70304', 1400), category: 'Rooms', title: 'Bright Mornings' },
   { src: u('1629140727571-9b5c6f6267b4', 1400), category: 'Rooms', title: 'Quiet Corners' },
 ];
+
+export const GALLERY = GALLERY_ITEMS.map((g) => ({ ...g, alt: `Representative photo: ${g.title.toLowerCase()}` }));

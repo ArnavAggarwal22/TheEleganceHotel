@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Toaster } from 'sonner';
@@ -7,18 +7,27 @@ import Footer from '@/components/Footer';
 import Loader from '@/components/Loader';
 import FloatingContact from '@/components/FloatingContact';
 import { EASE } from '@/components/Reveal';
-import { markIntroDone } from '@/lib/intro';
+import ConsentBanner from '@/components/ConsentBanner';
+import { INTRO_MS, markIntroDone, showIntro } from '@/lib/intro';
+import { useSeo } from '@/seo/useSeo';
 import Home from '@/pages/Home';
-import Rooms from '@/pages/Rooms';
-import RoomDetail from '@/pages/RoomDetail';
-import Booking from '@/pages/Booking';
-import Gallery from '@/pages/Gallery';
-import OurHotels from '@/pages/OurHotels';
-import NotFound from '@/pages/NotFound';
-import SignIn from '@/pages/SignIn';
-import Account from '@/pages/Account';
-import { CancellationPolicy, PrivacyPolicy, TermsOfStay } from '@/pages/Policies';
-import AdminApp from '@/admin/AdminApp';
+
+// Every page except the home page loads on demand, so the first visit downloads less code.
+const Rooms = lazy(() => import('@/pages/Rooms'));
+const RoomDetail = lazy(() => import('@/pages/RoomDetail'));
+const Booking = lazy(() => import('@/pages/Booking'));
+const Gallery = lazy(() => import('@/pages/Gallery'));
+const OurHotels = lazy(() => import('@/pages/OurHotels'));
+const Location = lazy(() => import('@/pages/Location'));
+const AboutUs = lazy(() => import('@/pages/AboutUs'));
+const Contact = lazy(() => import('@/pages/Contact'));
+const NotFound = lazy(() => import('@/pages/NotFound'));
+const SignIn = lazy(() => import('@/pages/SignIn'));
+const Account = lazy(() => import('@/pages/Account'));
+const PrivacyPolicy = lazy(() => import('@/pages/Policies').then((m) => ({ default: m.PrivacyPolicy })));
+const TermsOfStay = lazy(() => import('@/pages/Policies').then((m) => ({ default: m.TermsOfStay })));
+const CancellationPolicy = lazy(() => import('@/pages/Policies').then((m) => ({ default: m.CancellationPolicy })));
+const AdminApp = lazy(() => import('@/admin/AdminApp'));
 
 /** Scrolls to #hash targets (e.g. /#dining) once they exist on the page. */
 const HashScroller = () => {
@@ -38,20 +47,13 @@ const HashScroller = () => {
   return null;
 };
 
-const TITLES: Record<string, string> = {
-  '/': 'The Elegance Hotel by Ambience | Luxury Stay in Zirakpur',
-  '/rooms': 'Rooms | The Elegance Hotel by Ambience',
-  '/book': 'Book Your Stay | The Elegance Hotel by Ambience',
-  '/gallery': 'Gallery | The Elegance Hotel by Ambience',
-  '/our-hotels': 'Our Hotels | The Ambience Hotels',
-  '/signin': 'Sign in | The Elegance Hotel by Ambience',
-  '/account': 'My Account | The Elegance Hotel by Ambience',
-  '/privacy': 'Privacy Policy | The Elegance Hotel by Ambience',
-  '/terms': 'Terms of Stay | The Elegance Hotel by Ambience',
-  '/cancellation-policy': 'Cancellation & Refunds | The Elegance Hotel by Ambience',
-};
+const PUBLIC_PAGES = [
+  '/', '/rooms', '/book', '/gallery', '/our-hotels', '/location', '/about-us', '/contact',
+  '/signin', '/account', '/privacy', '/terms', '/cancellation-policy',
+];
 
-const PUBLIC_PAGES = ['/', '/rooms', '/book', '/gallery', '/our-hotels', '/signin', '/account', '/privacy', '/terms', '/cancellation-policy'];
+/** Shown for the split second an on-demand page takes to load. */
+const PageFallback = () => <div className="min-h-[70vh] bg-ivory" aria-hidden="true" />;
 
 const Page = ({ children }: { children: React.ReactNode }) => (
   <motion.main
@@ -66,16 +68,14 @@ const Page = ({ children }: { children: React.ReactNode }) => (
 
 export default function App() {
   const location = useLocation();
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(showIntro);
+  useSeo();
 
   useEffect(() => {
-    const t = setTimeout(() => { setLoading(false); markIntroDone(); }, 1700);
+    if (!showIntro) return;
+    const t = setTimeout(() => { setLoading(false); markIntroDone(); }, INTRO_MS);
     return () => clearTimeout(t);
   }, []);
-
-  useEffect(() => {
-    document.title = TITLES[location.pathname] ?? (location.pathname.startsWith('/rooms/') ? 'Room Details | The Elegance Hotel by Ambience' : TITLES['/']);
-  }, [location.pathname]);
 
   const isAdmin = location.pathname === '/admin' || location.pathname.startsWith('/admin/');
   const bare = isAdmin || (!PUBLIC_PAGES.includes(location.pathname) && !location.pathname.startsWith('/rooms/'));
@@ -84,7 +84,7 @@ export default function App() {
   if (isAdmin) {
     return (
       <>
-        <AdminApp />
+        <Suspense fallback={null}><AdminApp /></Suspense>
         <Toaster position="top-center" />
       </>
     );
@@ -96,13 +96,17 @@ export default function App() {
       <HashScroller />
       {!bare && <Navbar />}
       <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })}>
-        <Routes location={location} key={location.pathname}>
+        <Suspense key={location.pathname} fallback={<PageFallback />}>
+        <Routes location={location}>
           <Route path="/" element={<Page><Home /></Page>} />
           <Route path="/rooms" element={<Page><Rooms /></Page>} />
           <Route path="/rooms/:id" element={<Page><RoomDetail /></Page>} />
           <Route path="/book" element={<Page><Booking /></Page>} />
           <Route path="/gallery" element={<Page><Gallery /></Page>} />
           <Route path="/our-hotels" element={<Page><OurHotels /></Page>} />
+          <Route path="/location" element={<Page><Location /></Page>} />
+          <Route path="/about-us" element={<Page><AboutUs /></Page>} />
+          <Route path="/contact" element={<Page><Contact /></Page>} />
           <Route path="/signin" element={<Page><SignIn /></Page>} />
           <Route path="/account" element={<Page><Account /></Page>} />
           <Route path="/privacy" element={<Page><PrivacyPolicy /></Page>} />
@@ -110,9 +114,11 @@ export default function App() {
           <Route path="/cancellation-policy" element={<Page><CancellationPolicy /></Page>} />
           <Route path="*" element={<Page><NotFound /></Page>} />
         </Routes>
+        </Suspense>
       </AnimatePresence>
       {!bare && <Footer />}
       {!bare && <FloatingContact />}
+      <ConsentBanner />
       <Toaster position="top-center" toastOptions={{ style: { borderRadius: 0, fontFamily: 'Manrope, sans-serif' } }} />
     </>
   );

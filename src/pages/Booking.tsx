@@ -13,6 +13,7 @@ import { HOTEL, IMAGES, formatINR, whatsappLink } from '@/data/hotel';
 import PhoneInput from '@/components/PhoneInput';
 import { useAuth } from '@/context/AuthContext';
 import { fetchAvailability, requestBooking } from '@/lib/db';
+import { track } from '@/lib/analytics';
 import { isValidPhone, PHONE_ERROR, PHONE_REQUIRED } from '@/lib/phone';
 import { supabase } from '@/lib/supabase';
 import { gstRateFor, priceText, useLiveRooms } from '@/lib/useLiveRooms';
@@ -157,6 +158,7 @@ const Booking = () => {
         requests: guest.requests.trim(),
       });
       openWhatsApp(reference, popup);
+      track('booking_request', { room_type: room.id, nights: Math.max(1, nights), rooms });
       setDone(reference);
     } catch (error) {
       const err = error as Error & { code?: string };
@@ -179,7 +181,7 @@ const Booking = () => {
     <div className="bg-ink text-ivory">
       {room ? (
         <div className="relative h-44 overflow-hidden">
-          <Img src={room.image} alt={room.name} className="h-full w-full object-cover" />
+          <Img src={room.image} alt={`${room.name} (representative photo)`} className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink to-transparent" />
           <p className="absolute bottom-4 left-6 font-display text-3xl">{room.name}</p>
         </div>
@@ -307,7 +309,7 @@ const Booking = () => {
                                   className={`group grid w-full gap-0 overflow-hidden border text-left transition-all duration-500 sm:grid-cols-[220px_1fr] ${selected ? 'border-gold bg-white shadow-[0_20px_50px_-25px_rgba(140,109,59,.6)]' : 'border-ink/10 bg-white/60 hover:border-ink/30'}`}
                                 >
                                   <div className="relative h-44 overflow-hidden sm:h-full">
-                                    <Img src={r.image} alt={r.name} className="h-full w-full object-cover transition-transform duration-[1.5s] group-hover:scale-105" />
+                                    <Img src={r.image} alt={`${r.name} (representative photo)`} className="h-full w-full object-cover transition-transform duration-[1.5s] group-hover:scale-105" />
                                   </div>
                                   <div className="flex flex-col justify-between gap-4 p-6">
                                     <div className="flex items-start justify-between gap-4">

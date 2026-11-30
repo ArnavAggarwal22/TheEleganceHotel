@@ -83,7 +83,7 @@ const Collection = ({ showIntro = true }: { showIntro?: boolean }) => {
               </Reveal>
             ) : (
               <Reveal key={h.id} delay={i * 0.1} className="group relative min-h-[360px] overflow-hidden bg-ink text-ivory">
-                {h.image && <Img src={h.image} alt={h.name} className="absolute inset-0 h-full w-full object-cover opacity-70 transition-transform duration-[2s] group-hover:scale-105" />}
+                {h.image && <Img src={h.image} alt={h.current ? 'Representative photo: hotel interior' : h.name} className="absolute inset-0 h-full w-full object-cover opacity-70 transition-transform duration-[2s] group-hover:scale-105" />}
                 <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-ink/10" />
                 <div className="relative flex h-full flex-col justify-between p-8 sm:p-10">
                   <div className="flex items-center justify-between">

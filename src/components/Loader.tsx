@@ -9,7 +9,6 @@ const Loader = () => (
     className="fixed inset-0 z-[100] flex items-center justify-center bg-ink px-6"
   >
     <div className="flex flex-col items-center text-center">
-      <h1 className="sr-only">The Elegance Hotel by Ambience</h1>
       <motion.div
         initial={{ opacity: 0, scale: 0.92, filter: 'blur(8px)' }}
         animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}

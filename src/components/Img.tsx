@@ -1,7 +1,12 @@
 import { useState, type ImgHTMLAttributes } from 'react';
+import { srcSetFor } from '@/data/hotel';
 
 /** Image with lazy loading, a soft fade-in and a graceful branded fallback. */
-const Img = ({ className = '', alt = '', loading = 'lazy', ...rest }: ImgHTMLAttributes<HTMLImageElement>) => {
+/** Responsive by default: Unsplash photos get a srcset so phones download a smaller file. */
+const Img = ({
+  className = '', alt = '', loading = 'lazy', src, srcSet, sizes, ...rest
+}: ImgHTMLAttributes<HTMLImageElement>) => {
+  const set = srcSet ?? (src ? srcSetFor(src) : undefined);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -17,6 +22,9 @@ const Img = ({ className = '', alt = '', loading = 'lazy', ...rest }: ImgHTMLAtt
 
   return (
     <img
+      src={src}
+      srcSet={set}
+      sizes={set ? sizes ?? '(min-width: 1024px) 50vw, 100vw' : undefined}
       alt={alt}
       loading={loading}
       decoding="async"

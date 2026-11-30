@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import monogram from '@/assets/brand/elegance-monogram.png';
-import lockup from '@/assets/brand/elegance-lockup.png';
+import monogram from '@/assets/brand/elegance-monogram.webp';
+import lockup from '@/assets/brand/elegance-lockup.webp';
 
 /**
  * Brand marks, cut from "The Elegance Hotel Gold Crest.png":
@@ -8,11 +8,11 @@ import lockup from '@/assets/brand/elegance-lockup.png';
  *  - Lockup → the full crest with "THE ELEGANCE HOTEL" wordmark
  */
 export const Crest = ({ className = 'h-11 w-11' }: { className?: string }) => (
-  <img src={monogram} alt="" aria-hidden="true" draggable={false} className={`object-contain ${className}`} />
+  <img src={monogram} alt="" aria-hidden="true" width={160} height={160} draggable={false} className={`object-contain ${className}`} />
 );
 
 export const Lockup = ({ className = 'w-64' }: { className?: string }) => (
-  <img src={lockup} alt="The Elegance Hotel" draggable={false} className={`h-auto object-contain ${className}`} />
+  <img src={lockup} alt="The Elegance Hotel" width={720} height={422} draggable={false} className={`h-auto object-contain ${className}`} />
 );
 
 const Logo = ({ tone = 'light', className = '' }: { tone?: 'light' | 'dark'; className?: string }) => (

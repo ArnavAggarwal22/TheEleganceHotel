@@ -60,7 +60,7 @@ const OurHotels = () => (
             {AMBIENCE_GALLERY.map((g) => (
               <figure key={g.title} className="group overflow-hidden">
                 <div className="aspect-square overflow-hidden">
-                  <Img src={g.src} alt={g.title} className="h-full w-full object-cover transition-transform duration-[1.5s] group-hover:scale-110" />
+                  <Img src={g.src} alt={`${g.title} at The Ambience Hotel, Zirakpur`} className="h-full w-full object-cover transition-transform duration-[1.5s] group-hover:scale-110" />
                 </div>
                 <figcaption className="mt-2 text-[10px] uppercase tracking-[0.18em] text-ink/50">{g.title}</figcaption>
               </figure>

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/prerender-seo.mjs",
     "lint": "tsc -b --noEmit",
     "preview": "vite preview",
     "test:db": "node scripts/db-test/run.mjs"
@@ -31,5 +31,8 @@
     "tailwindcss": "^3.4.19",
     "typescript": "~5.9.3",
     "vite": "^7.2.4"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

@@ -8,12 +8,12 @@ import { EASE } from './Reveal';
 import { AMBIENCE, HOTEL } from '@/data/hotel';
 
 export const NAV_LINKS = [
-  { label: 'Stay', to: '/rooms' },
+  { label: 'Rooms', to: '/rooms' },
   { label: 'Dining', to: '/#dining' },
-  { label: 'Experiences', to: '/#experiences' },
-  { label: 'Our Hotels', to: '/our-hotels' },
+  { label: 'About', to: '/about-us' },
+  { label: 'Location', to: '/location' },
   { label: 'Gallery', to: '/gallery' },
-  { label: 'Contact', to: '/#contact' },
+  { label: 'Contact', to: '/contact' },
 ];
 
 const Navbar = () => {

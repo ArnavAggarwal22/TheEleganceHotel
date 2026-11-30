@@ -1,0 +1,8 @@
+# The Elegance Hotel — https://www.theelegancehotel.com
+User-agent: *
+Allow: /
+# Staff dashboard (not linked anywhere public). Sign-in and account pages stay crawlable so
+# search engines can read their "noindex" tag.
+Disallow: /admin
+
+Sitemap: https://www.theelegancehotel.com/sitemap.xml

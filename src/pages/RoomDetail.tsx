@@ -39,7 +39,7 @@ const RoomDetail = () => {
             transition={{ duration: 1.2, ease: EASE }}
             className="absolute inset-0"
           >
-            <img src={room.gallery[active]} alt={`${room.name} — photo ${active + 1}`} className="h-full w-full object-cover" />
+            <img src={room.gallery[active]} alt={`${room.name}, representative photo ${active + 1}`} className="h-full w-full object-cover" />
           </motion.div>
         </AnimatePresence>
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-ink/60" />

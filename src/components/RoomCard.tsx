@@ -9,7 +9,7 @@ const RoomCard = ({ room, index }: { room: Room; index: number }) => (
   <Reveal delay={index * 0.12} className="group">
     <Link to={`/rooms/${room.id}`} className="block">
       <div className="relative aspect-[4/5] overflow-hidden bg-ink-700">
-        <Img src={room.image} alt={room.name} className="h-full w-full object-cover transition-transform duration-[1.6s] ease-out group-hover:scale-110" />
+        <Img src={room.image} alt={`${room.name} (representative photo)`} className="h-full w-full object-cover transition-transform duration-[1.6s] ease-out group-hover:scale-110" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
         <span className="absolute left-5 top-5 font-display text-5xl text-ivory/25">0{index + 1}</span>
         <div className="absolute right-5 top-5 flex h-12 w-12 items-center justify-center rounded-full border border-ivory/30 text-ivory opacity-0 backdrop-blur transition duration-500 group-hover:rotate-45 group-hover:opacity-100">

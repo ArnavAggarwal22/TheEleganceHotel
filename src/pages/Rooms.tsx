@@ -14,7 +14,7 @@ const Rooms = () => {
       image={IMAGES.pageRooms}
       crumb="Rooms"
       eyebrow="Stay at The Elegance Hotel"
-      title={<>Our <em className="italic text-gold-light">Rooms</em></>}
+      title={<>Our Rooms in <em className="italic text-gold-light">Zirakpur</em></>}
       intro="Two categories of calm, carefully finished rooms, 13 Deluxe and 3 Super Deluxe, each designed for deep sleep, easy work and unhurried mornings."
     />
 
@@ -24,7 +24,7 @@ const Rooms = () => {
           <article key={room.id} className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
             <Reveal x={i % 2 ? 40 : -40} y={0} className={`group relative lg:col-span-7 ${i % 2 ? 'lg:order-2' : ''}`}>
               <Link to={`/rooms/${room.id}`} className="block aspect-[16/11] overflow-hidden bg-ink-700">
-                <Img src={room.image} alt={room.name} className="h-full w-full object-cover transition-transform duration-[2s] group-hover:scale-105" />
+                <Img src={room.image} alt={`${room.name} (representative photo)`} className="h-full w-full object-cover transition-transform duration-[2s] group-hover:scale-105" />
               </Link>
               <span className={`pointer-events-none absolute -top-10 font-display text-[7rem] leading-none text-gold/25 sm:-top-14 sm:text-[9rem] ${i % 2 ? 'right-4' : 'left-4'}`}>0{i + 1}</span>
             </Reveal>
@@ -57,7 +57,10 @@ const Rooms = () => {
     <section className="bg-ivory-200 py-16">
       <div className="container flex flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
         <p className="font-display text-3xl">Need help choosing? Our team is happy to advise.</p>
-        <a href={`tel:${HOTEL.phoneTel}`} className="btn-dark shrink-0">Call {HOTEL.phoneDisplay}</a>
+        <div className="flex shrink-0 flex-wrap justify-center gap-3">
+          <a href={`tel:${HOTEL.phoneTel}`} className="btn-dark">Call {HOTEL.phoneDisplay}</a>
+          <Link to="/location" className="btn-ghost-dark">How to Reach Us</Link>
+        </div>
       </div>
     </section>
   </>

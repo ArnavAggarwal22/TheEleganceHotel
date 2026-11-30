@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import {
-  ArrowRight, ArrowUpRight, BriefcaseBusiness, Car, CheckCircle2, ConciergeBell, MapPin, MessageCircle, Navigation,
-  Phone, Plane, Quote, ShieldCheck, Sparkles, UtensilsCrossed, Wifi, type LucideIcon,
+  ArrowRight, ArrowUpRight, BriefcaseBusiness, Car, ConciergeBell, Phone, Plane, Quote, ShieldCheck, Sparkles,
+  UtensilsCrossed, Wifi, type LucideIcon,
 } from 'lucide-react';
 import BookingBar from '@/components/BookingBar';
 import Collection from '@/components/Collection';
@@ -11,17 +11,12 @@ import Img from '@/components/Img';
 import Reveal, { EASE } from '@/components/Reveal';
 import { introDelay } from '@/lib/intro';
 import { useLiveRooms } from '@/lib/useLiveRooms';
-import { toast } from 'sonner';
-import PhoneInput from '@/components/PhoneInput';
-import { submitEnquiry, type EnquiryKind } from '@/lib/db';
-import { isValidPhone, PHONE_ERROR, PHONE_REQUIRED } from '@/lib/phone';
-import { hasBackend } from '@/lib/supabase';
+import Faq from '@/components/Faq';
+import { MapCard, ReviewCta } from '@/components/GoogleLinks';
 import RoomCard from '@/components/RoomCard';
 import SectionHeading from '@/components/SectionHeading';
-import {
-  AMBIENCE, AMENITIES, COLLECTION, GALLERY, HOTEL, IMAGES, NEARBY, TESTIMONIALS, TRAVEL_TIMES,
-  mapsEmbedUrl, mapsLink, whatsappLink,
-} from '@/data/hotel';
+import { AMBIENCE, AMENITIES, COLLECTION, GALLERY, IMAGES, NEARBY, TESTIMONIALS, srcSetFor } from '@/data/hotel';
+import { heroSrcSet } from '@/seo/site';
 
 const ICONS: Record<string, LucideIcon> = {
   Wifi, Car, UtensilsCrossed, ConciergeBell, Plane, Sparkles, BriefcaseBusiness, ShieldCheck,
@@ -57,7 +52,15 @@ const Hero = () => {
           transition={{ duration: 1.8, ease: 'easeInOut' }}
           className="absolute inset-0"
         >
-          <img src={IMAGES.hero[slide]} alt="" className="h-full w-full animate-kenburns object-cover" />
+          <img
+            src={IMAGES.hero[slide]}
+            srcSet={slide === 0 ? heroSrcSet() : srcSetFor(IMAGES.hero[slide], [640, 960, 1280, 1920, 2400])}
+            sizes="100vw"
+            alt=""
+            fetchPriority={slide === 0 ? 'high' : 'auto'}
+            decoding={slide === 0 ? 'sync' : 'async'}
+            className="h-full w-full animate-kenburns object-cover"
+          />
         </motion.div>
       </AnimatePresence>
       <div className="absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/35 to-ink" />
@@ -73,31 +76,33 @@ const Hero = () => {
           Welcome to Zirakpur's newest address
         </motion.span>
 
-        <h1 className="mt-8 max-w-[18ch] font-display text-[3.3rem] font-medium uppercase leading-[0.95] tracking-[0.03em] sm:text-[4.6rem] lg:max-w-none lg:text-[5.6rem] xl:text-[6.4rem]">
-          {words.map((w, i) => (
-            <span key={w} className="inline-block overflow-hidden px-[0.12em] align-bottom">
-              <motion.span
-                className="inline-block"
-                initial={{ y: '110%' }}
-                animate={{ y: 0 }}
-                transition={{ duration: 1.3, ease: EASE, delay: D + 0.1 + i * 0.12 }}
-              >
-                {w}
-              </motion.span>
-            </span>
-          ))}
+        {/* The page's only H1. It reads "The Elegance Hotel by Ambience, Zirakpur". */}
+        <h1 className="mt-8 flex flex-col items-center">
+          <span className="max-w-[18ch] font-display text-[3.3rem] font-medium uppercase leading-[0.95] tracking-[0.03em] sm:text-[4.6rem] lg:max-w-none lg:text-[5.6rem] xl:text-[6.4rem]">
+            {words.map((w, i) => (
+              <span key={w} className="inline-block overflow-hidden px-[0.12em] align-bottom">
+                <motion.span
+                  className="inline-block"
+                  initial={{ y: '110%' }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 1.3, ease: EASE, delay: D + 0.1 + i * 0.12 }}
+                >
+                  {w}
+                </motion.span>{' '}
+              </span>
+            ))}
+          </span>{' '}
+          <motion.span
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1.2, delay: D + 0.6 }}
+            className="mt-4 flex items-center gap-4 sm:mt-6"
+          >
+            <span aria-hidden="true" className="h-px w-10 bg-gold sm:w-20" />
+            <span className="font-display text-2xl font-normal italic text-gold-light sm:text-3xl">by Ambience, Zirakpur</span>
+            <span aria-hidden="true" className="h-px w-10 bg-gold sm:w-20" />
+          </motion.span>
         </h1>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1.2, delay: D + 0.6 }}
-          className="mt-4 flex items-center gap-4 sm:mt-6"
-        >
-          <span className="h-px w-10 bg-gold sm:w-20" />
-          <span className="font-display text-2xl italic text-gold-light sm:text-3xl">by Ambience</span>
-          <span className="h-px w-10 bg-gold sm:w-20" />
-        </motion.div>
 
         <motion.p
           initial={{ opacity: 0, y: 20 }}
@@ -105,8 +110,8 @@ const Hero = () => {
           transition={{ duration: 1, ease: EASE, delay: D + 0.8 }}
           className="mt-8 max-w-xl text-[15.5px] leading-relaxed text-ivory/75 sm:text-base"
         >
-          Refined rooms, quiet luxury and the heartfelt hospitality of The Ambience family — right on the
-          Ambala–Chandigarh Highway at Patiala Chowk.
+          Deluxe and Super Deluxe rooms with the heartfelt hospitality of The Ambience family, on the
+          Ambala–Chandigarh Expressway at Patiala Chowk, a short drive from Chandigarh.
         </motion.p>
 
         <motion.div
@@ -173,7 +178,7 @@ const Intro = () => {
   const stats = [
     { value: '16', label: 'Elegant rooms' },
     { value: '24×7', label: 'Front desk & care' },
-    { value: '≈20', label: 'Minutes to the airport' },
+    { value: '≈8 km', label: 'To Chandigarh station' },
   ];
 
   return (
@@ -181,10 +186,10 @@ const Intro = () => {
       <div className="container grid items-center gap-16 lg:grid-cols-12 lg:gap-10">
         <div className="relative lg:col-span-6">
           <motion.div style={{ y: yBig }} className="relative aspect-[4/5] w-[82%] overflow-hidden">
-            <Img src={IMAGES.intro} alt="The Elegance Hotel lobby lounge" className="h-full w-full object-cover" />
+            <Img src={IMAGES.intro} alt="Representative photo: hotel lounge" className="h-full w-full object-cover" />
           </motion.div>
           <motion.div style={{ y: ySmall }} className="absolute -bottom-6 right-0 aspect-square w-[46%] overflow-hidden border-[10px] border-ivory shadow-2xl">
-            <Img src={IMAGES.introSecondary} alt="Morning coffee in bed" className="h-full w-full object-cover" />
+            <Img src={IMAGES.introSecondary} alt="Representative photo: morning coffee in bed" className="h-full w-full object-cover" />
           </motion.div>
           <div className="absolute -left-4 top-10 hidden -rotate-90 origin-left text-[10px] uppercase tracking-[0.5em] text-gold-dark md:block">
             Est. by The Ambience
@@ -198,15 +203,15 @@ const Intro = () => {
           />
           <Reveal delay={0.2}>
             <p className="mt-8 text-[15.5px] leading-relaxed text-ink/65">
-              Born from the family behind{' '}
-              <a href={AMBIENCE.website} target="_blank" rel="noopener noreferrer" className="text-gold-dark link-underline">The Ambience Hotel</a>,
-              The Elegance Hotel is our most refined address yet. Every
-              room is composed with soft textures, warm light and quiet details — a calm, polished retreat for
-              business travellers, families and weekend explorers.
+              The Elegance Hotel is a 16-room hotel in Zirakpur from the family behind{' '}
+              <a href={AMBIENCE.website} target="_blank" rel="noopener noreferrer" className="text-gold-dark link-underline">The Ambience Hotel</a>.
+              Choose from 13 Deluxe and 3 Super Deluxe rooms, each composed with soft textures, warm light and quiet
+              details: a calm, polished base for business travellers, families and weekend explorers.
             </p>
             <p className="mt-5 text-[15.5px] leading-relaxed text-ink/65">
-              Set right on the Ambala–Chandigarh Highway at Patiala Chowk, you're minutes from the Tricity,
-              the airport and the road to the hills — yet a world away the moment you step inside.
+              Set on the Ambala–Chandigarh Expressway at Patiala Chowk, you're a short drive from Chandigarh, Mohali
+              and Panchkula. <Link to="/book" className="text-gold-dark link-underline">Book directly with us</Link> or{' '}
+              <Link to="/about-us" className="text-gold-dark link-underline">read our story</Link>.
             </p>
           </Reveal>
 
@@ -319,7 +324,7 @@ const Dining = () => {
       <div className="container grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
         <Reveal x={-40} y={0} className="relative">
           <div className="aspect-[5/6] overflow-hidden">
-            <Img src={IMAGES.dining} alt="Dining at The Elegance Hotel" className="h-full w-full object-cover transition-transform duration-[2s] hover:scale-105" />
+            <Img src={IMAGES.dining} alt="Representative photo: dining" className="h-full w-full object-cover transition-transform duration-[2s] hover:scale-105" />
           </div>
           <div className="absolute -bottom-8 -right-4 hidden w-56 bg-ivory p-6 shadow-2xl sm:block lg:-right-10">
             <p className="text-[10px] uppercase tracking-luxe text-gold-dark">Served all day</p>
@@ -348,7 +353,7 @@ const Dining = () => {
           {/* Events → flagship banquet */}
           <Reveal delay={0.3} className="group mt-12 flex flex-col gap-5 overflow-hidden bg-ink p-6 text-ivory sm:flex-row sm:items-center sm:p-7">
             <div className="h-28 w-full shrink-0 overflow-hidden sm:w-36">
-              <Img src={IMAGES.events} alt="Celebrations" className="h-full w-full object-cover transition-transform duration-[1.5s] group-hover:scale-110" />
+              <Img src={IMAGES.events} alt="Representative photo: celebration set-up" className="h-full w-full object-cover transition-transform duration-[1.5s] group-hover:scale-110" />
             </div>
             <div>
               <p className="text-[10px] uppercase tracking-luxe text-gold">Weddings & Celebrations</p>
@@ -385,7 +390,7 @@ const GalleryPreview = () => {
           {imgs.map((g, i) => (
             <Reveal key={g.src} delay={i * 0.08} className={`group relative overflow-hidden ${spans[i]} ${i === 4 ? 'col-span-2 md:col-span-1' : ''}`}>
               <Link to="/gallery" className="block h-full">
-                <Img src={g.src} alt={g.title} className="h-full w-full object-cover transition-transform duration-[1.6s] group-hover:scale-110" />
+                <Img src={g.src} srcSet={srcSetFor(g.src, [480, 800, 1200])} sizes="(min-width: 768px) 25vw, 50vw" alt={g.alt} className="h-full w-full object-cover transition-transform duration-[1.6s] group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
                 <div className="absolute bottom-5 left-5 translate-y-3 opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100">
                   <p className="text-[10px] uppercase tracking-luxe text-gold-light">{g.category}</p>
@@ -456,165 +461,56 @@ const Testimonials = () => {
   );
 };
 
-/* ───────────────────────────── Location & contact ───────────────────────────── */
+/* ───────────────────────────── Location ───────────────────────────── */
 
-const Contact = () => {
-  const [form, setForm] = useState({ kind: 'contact' as EnquiryKind, name: '', phone: '', email: '', message: '' });
-  const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
-
-  const viaWhatsApp = () => {
-    const text = `Hello ${HOTEL.fullName},\n\nName: ${form.name}\nPhone: ${form.phone}\n\n${form.message}`;
-    window.open(whatsappLink(text), '_blank', 'noopener');
-  };
-
-  /** Saves the message for the team (with an email alert); WhatsApp if the site has no database. */
-  const send = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (form.name.trim().length < 2) return toast.error('Please enter your name.');
-    if (!form.phone) return toast.error(PHONE_REQUIRED);
-    if (!isValidPhone(form.phone)) return toast.error(PHONE_ERROR);
-    if (form.message.trim().length < 3) return toast.error('Please write your message.');
-    if (!hasBackend) return viaWhatsApp();
-    setSending(true);
-    try {
-      await submitEnquiry({ kind: form.kind, name: form.name.trim(), phone: form.phone, email: form.email.trim(), message: form.message.trim() });
-      setSent(true);
-    } catch (error) {
-      const err = error as Error & { code?: string };
-      if (err.code === '22023' || err.code === 'P0001') toast.error(err.message);
-      else {
-        toast.warning("We couldn't send it online, so WhatsApp is opening instead.");
-        viaWhatsApp();
-      }
-    } finally {
-      setSending(false);
-    }
-  };
-
-  return (
-    <section id="contact" className="bg-ivory-200 py-24 md:py-32">
-      <div className="container">
+const Location = () => (
+  // id="contact" keeps older /#contact links working
+  <section id="contact" className="bg-ivory-200 py-24 md:py-32">
+    <div id="location" className="container">
+      <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <SectionHeading
-          eyebrow="Location & Contact"
-          title={<>Perfectly placed at <em className="italic text-gold-dark">Patiala Chowk</em></>}
-          intro="On the Ambala–Chandigarh Highway near PNB Bank — easy to reach from the airport, the Tricity and the road to Kasauli and Shimla."
+          eyebrow="Location"
+          title={<>Stay Connected to <em className="italic text-gold-dark">Chandigarh</em> and Zirakpur</>}
+          intro="We're on NH 152, the Ambala–Chandigarh Expressway, near PNB Bank at Patiala Chowk in Zirakpur. Chandigarh Railway Station is about 8 km by road, Elante Mall about 7 km and Panchkula about 9 km, so the whole Tricity is within easy reach."
         />
-
-        <div className="mt-14 grid gap-6 lg:grid-cols-12">
-          <Reveal className="relative min-h-[380px] overflow-hidden bg-ink lg:col-span-7">
-            <iframe
-              title="Map to The Elegance Hotel"
-              src={mapsEmbedUrl}
-              className="absolute inset-0 h-full w-full grayscale-[60%] sepia-[15%] contrast-[1.05]"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </Reveal>
-
-          <Reveal delay={0.1} className="flex flex-col justify-between gap-8 bg-ink p-8 text-ivory sm:p-10 lg:col-span-5">
-            <div>
-              <p className="text-[10px] uppercase tracking-luxe text-gold">Address</p>
-              <p className="mt-3 font-display text-2xl leading-snug">
-                {HOTEL.addressLines.map((l) => <span key={l} className="block">{l}</span>)}
-              </p>
-              <a href={mapsLink} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-light link-underline">
-                <Navigation size={13} /> Get Directions
-              </a>
-            </div>
-            <div>
-              <p className="text-[10px] uppercase tracking-luxe text-gold">Reservations</p>
-              <a href={`tel:${HOTEL.phoneTel}`} className="mt-3 block font-display text-4xl transition hover:text-gold-light">{HOTEL.phoneDisplay}</a>
-              <p className="mt-2 text-sm text-ivory/50">Check-in {HOTEL.checkIn} · Check-out {HOTEL.checkOut}</p>
-            </div>
-            <ul className="space-y-3 border-t border-ivory/10 pt-6">
-              {TRAVEL_TIMES.map((t) => (
-                <li key={t.place} className="flex items-center justify-between gap-4 text-sm">
-                  <span className="flex items-center gap-2 text-ivory/70"><MapPin size={13} className="text-gold" /> {t.place}</span>
-                  <span className="shrink-0 text-ivory/45">{t.time}</span>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-        </div>
-
-        {/* Nearby */}
-        <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-6">
-          {NEARBY.map((n, i) => (
-            <Reveal key={n.name} delay={i * 0.08} className="group relative aspect-[4/5] overflow-hidden bg-ink sm:aspect-[3/4]">
-              <Img src={n.image} alt={n.name} className="h-full w-full object-cover opacity-80 transition-transform duration-[1.6s] group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-4 text-ivory sm:p-6">
-                <p className="text-[10px] uppercase tracking-[0.25em] text-gold-light">{n.distance}</p>
-                <p className="mt-1 font-display text-xl sm:text-2xl">{n.name}</p>
-                <p className="mt-1 hidden text-xs text-ivory/60 sm:block">{n.desc}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-
-        {/* Enquiry */}
-        <Reveal className="mt-6 grid gap-10 bg-ivory p-8 sm:p-12 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <p className="eyebrow">Write to us</p>
-            <h3 className="mt-4 text-4xl leading-tight">Have a question or special request?</h3>
-            <p className="mt-4 text-sm leading-relaxed text-ink/55">
-              Send us a note and our reservations team will call or WhatsApp you back shortly. Planning an event or a
-              corporate stay? Choose it below.
-            </p>
-          </div>
-          {sent ? (
-            <div className="flex flex-col items-start justify-center gap-4 lg:col-span-8">
-              <CheckCircle2 size={44} strokeWidth={1.2} className="text-gold" />
-              <h3 className="text-4xl">Thank you, {form.name.split(' ')[0]}.</h3>
-              <p className="text-sm text-ink/60">We've received your message and will get back to you on {form.phone} shortly.</p>
-              <button type="button" onClick={() => { setSent(false); setForm({ ...form, message: '' }); }} className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-dark link-underline">Send another message</button>
-            </div>
-          ) : (
-          <form onSubmit={(e) => void send(e)} noValidate className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
-            <div className="sm:col-span-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Type of enquiry">
-              {([['contact', 'General question'], ['event', 'Event or banquet'], ['corporate', 'Corporate stay']] as const).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={form.kind === value}
-                  onClick={() => setForm({ ...form, kind: value })}
-                  className={`border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${form.kind === value ? 'border-ink bg-ink text-ivory' : 'border-ink/15 text-ink/60 hover:border-ink'}`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div>
-              <label className="field-label" htmlFor="c-name">Your name</label>
-              <input id="c-name" className="field" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Full name" autoComplete="name" />
-            </div>
-            <div>
-              <label className="field-label" htmlFor="c-phone">Phone number</label>
-              <PhoneInput id="c-phone" value={form.phone} onChange={(phone) => setForm({ ...form, phone })} required />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="field-label" htmlFor="c-email">Email (optional)</label>
-              <input id="c-email" type="email" className="field" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" autoComplete="email" />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="field-label" htmlFor="c-msg">Message</label>
-              <textarea id="c-msg" className="field resize-none" rows={4} maxLength={4000} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Dates, number of guests, any special requests…" />
-            </div>
-            <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
-              <a href={`tel:${HOTEL.phoneTel}`} className="inline-flex items-center gap-2 text-sm text-ink/60 transition hover:text-gold-dark">
-                <Phone size={14} /> Prefer to talk? Call {HOTEL.phoneDisplay}
-              </a>
-              <button type="submit" disabled={sending} className="btn-dark disabled:opacity-60"><MessageCircle size={15} /> {sending ? 'Sending…' : 'Send message'}</button>
-            </div>
-          </form>
-          )}
+        <Reveal delay={0.2} className="flex shrink-0 flex-wrap gap-3">
+          <Link to="/location" className="btn-ghost-dark">Directions &amp; Distances <ArrowRight size={15} /></Link>
+          <Link to="/contact" className="btn-dark">Contact Us</Link>
         </Reveal>
       </div>
-    </section>
-  );
-};
+
+      <Reveal className="mt-14">
+        <MapCard />
+      </Reveal>
+
+      {/* Nearby */}
+      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-6">
+        {NEARBY.map((n, i) => (
+          <Reveal key={n.name} delay={i * 0.08} className="group relative aspect-[4/5] overflow-hidden bg-ink sm:aspect-[3/4]">
+            <Img src={n.image} alt={n.name} className="h-full w-full object-cover opacity-80 transition-transform duration-[1.6s] group-hover:scale-110" />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 p-4 text-ivory sm:p-6">
+              <p className="text-[10px] uppercase tracking-[0.25em] text-gold-light">{n.distance}</p>
+              <h3 className="mt-1 font-display text-xl sm:text-2xl">{n.name}</h3>
+              <p className="mt-1 hidden text-xs text-ivory/60 sm:block">{n.desc}</p>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+      <p className="mt-4 text-xs text-ink/45">Approximate road distances from the hotel. Travel times vary with traffic.</p>
+    </div>
+  </section>
+);
+
+/* ───────────────────────────── Reviews ───────────────────────────── */
+
+const Reviews = () => (
+  <section className="bg-ink py-24 md:py-28">
+    <div className="container">
+      <Reveal><ReviewCta tone="dark" /></Reveal>
+    </div>
+  </section>
+);
 
 /* ───────────────────────────── Page ───────────────────────────── */
 
@@ -626,10 +522,12 @@ const Home = () => (
     <Rooms />
     <Experiences />
     <Dining />
-    <Collection />
     <GalleryPreview />
+    <Collection />
+    <Location />
     <Testimonials />
-    <Contact />
+    <Reviews />
+    <Faq />
   </>
 );
 

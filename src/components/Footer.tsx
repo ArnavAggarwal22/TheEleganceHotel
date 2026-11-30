@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, MapPin, Phone, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, Mail, MapPin, Phone, MessageCircle, Star } from 'lucide-react';
 import { Lockup } from './Logo';
 import Reveal from './Reveal';
 import Img from './Img';
-import { AMBIENCE, COLLECTION, HOTEL, IMAGES, ROOMS, mapsLink, whatsappLink } from '@/data/hotel';
+import { AMBIENCE, COLLECTION, HOTEL, IMAGES, ROOMS, directionsLink, mapsLink, whatsappLink } from '@/data/hotel';
+import { GOOGLE } from '@/seo/site';
 
 const Footer = () => (
   <footer className="relative bg-ink text-ivory/60">
@@ -42,27 +43,27 @@ const Footer = () => (
             <span className="mt-3 font-display text-lg italic tracking-[0.06em] text-gold-light">by Ambience</span>
           </Link>
           <p className="mt-6 max-w-sm text-sm leading-relaxed">
-            {HOTEL.fullName} — a refined stay on the Ambala–Chandigarh Highway, crafted by the family behind{' '}
+            {HOTEL.fullName} — a 16-room hotel on the Ambala–Chandigarh Expressway in Zirakpur, run by the family behind{' '}
             <a href={AMBIENCE.website} target="_blank" rel="noopener noreferrer" className="text-gold-light link-underline">The Ambience Hotel</a>.
           </p>
           <div className="mt-6 flex gap-3">
-            <a href={`tel:${HOTEL.phoneTel}`} aria-label="Call" className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/15 transition hover:border-gold hover:text-gold-light"><Phone size={15} /></a>
+            <a href={`tel:${HOTEL.phoneTel}`} aria-label="Call the hotel" className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/15 transition hover:border-gold hover:text-gold-light"><Phone size={15} /></a>
             <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/15 transition hover:border-gold hover:text-gold-light"><MessageCircle size={15} /></a>
-            <a href={mapsLink} target="_blank" rel="noopener noreferrer" aria-label="Directions" className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/15 transition hover:border-gold hover:text-gold-light"><MapPin size={15} /></a>
+            <a href={directionsLink} target="_blank" rel="noopener noreferrer" aria-label="Get directions" className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/15 transition hover:border-gold hover:text-gold-light"><MapPin size={15} /></a>
           </div>
         </div>
 
         <div className="lg:col-span-2">
-          <h4 className="mb-5 font-sans text-[10px] font-semibold uppercase tracking-luxe text-gold">Explore</h4>
+          <p className="mb-5 font-sans text-[10px] font-semibold uppercase tracking-luxe text-gold">Explore</p>
           <ul className="space-y-3 text-sm">
-            {[['Home', '/'], ['Rooms', '/rooms'], ['Dining', '/#dining'], ['Gallery', '/gallery'], ['Book a Stay', '/book']].map(([l, to]) => (
+            {[['Home', '/'], ['Rooms', '/rooms'], ['About Us', '/about-us'], ['Location', '/location'], ['Contact', '/contact'], ['Gallery', '/gallery'], ['Our Hotels', '/our-hotels'], ['Book a Stay', '/book']].map(([l, to]) => (
               <li key={l}><Link to={to} className="link-underline transition hover:text-ivory">{l}</Link></li>
             ))}
           </ul>
         </div>
 
         <div className="lg:col-span-2">
-          <h4 className="mb-5 font-sans text-[10px] font-semibold uppercase tracking-luxe text-gold">Stay</h4>
+          <p className="mb-5 font-sans text-[10px] font-semibold uppercase tracking-luxe text-gold">Stay</p>
           <ul className="space-y-3 text-sm">
             {ROOMS.map((r) => (
               <li key={r.id}><Link to={`/rooms/${r.id}`} className="link-underline transition hover:text-ivory">{r.name}</Link></li>
@@ -71,7 +72,7 @@ const Footer = () => (
         </div>
 
         <div className="lg:col-span-4">
-          <h4 className="mb-5 font-sans text-[10px] font-semibold uppercase tracking-luxe text-gold">Contact</h4>
+          <p className="mb-5 font-sans text-[10px] font-semibold uppercase tracking-luxe text-gold">Contact</p>
           <ul className="space-y-4 text-sm">
             <li className="flex gap-3">
               <MapPin size={16} className="mt-0.5 shrink-0 text-gold" />
@@ -83,9 +84,21 @@ const Footer = () => (
               <Phone size={16} className="mt-0.5 shrink-0 text-gold" />
               <a href={`tel:${HOTEL.phoneTel}`} className="transition hover:text-ivory">{HOTEL.phoneDisplay}</a>
             </li>
+            <li className="flex gap-3">
+              <Mail size={16} className="mt-0.5 shrink-0 text-gold" />
+              <a href={`mailto:${HOTEL.email}`} className="break-all transition hover:text-ivory">{HOTEL.email}</a>
+            </li>
+            <li className="flex gap-3">
+              <Star size={16} className="mt-0.5 shrink-0 text-gold" />
+              <span>
+                <a href={GOOGLE.profile} target="_blank" rel="noopener noreferrer" className="transition hover:text-ivory">View Our Google Profile</a>
+                {' · '}
+                <a href={GOOGLE.writeReview} target="_blank" rel="noopener noreferrer" className="transition hover:text-ivory">Write a review</a>
+              </span>
+            </li>
           </ul>
           <div className="mt-8 border-t border-ivory/10 pt-6">
-            <h4 className="mb-4 font-sans text-[10px] font-semibold uppercase tracking-luxe text-gold">The Ambience Hotels</h4>
+            <p className="mb-4 font-sans text-[10px] font-semibold uppercase tracking-luxe text-gold">The Ambience Hotels</p>
             <ul className="space-y-2 text-sm">
               {COLLECTION.filter((h) => !h.comingSoon).map((h) => (
                 <li key={h.id}>

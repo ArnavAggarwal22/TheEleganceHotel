@@ -6,6 +6,8 @@ export default defineConfig(({ isSsrBuild }) => ({
   base: '/',
   plugins: [react()],
   build: {
+    // Lets scripts/prerender-seo.mjs find the app's start-up files to preload them
+    manifest: !isSsrBuild,
     rollupOptions: {
       // Browser build: split big libraries into separately cached files.
       // (The server build used to pre-draw pages leaves them out, so no split there.)

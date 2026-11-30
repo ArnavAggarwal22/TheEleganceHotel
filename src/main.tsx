@@ -1,25 +1,13 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
-import App, { preloadPage } from './App';
-import { initAnalytics } from './lib/analytics';
-import { AuthProvider } from './context/AuthContext';
 import './index.css';
 
-initAnalytics();
-
-// Most pages arrive with their content already in the HTML (scripts/prerender-seo.mjs). Load the
-// code for this page first, then let React take over and draw the same page in its place.
-void preloadPage(window.location.pathname)
-  .catch(() => undefined)
-  .then(() => {
-    createRoot(document.getElementById('root')!).render(
-      <StrictMode>
-        <AuthProvider>
-          <BrowserRouter>
-            <App />
-          </BrowserRouter>
-        </AuthProvider>
-      </StrictMode>,
-    );
-  });
+// The page's content is already in the HTML. Let the browser draw it first, then start the app
+// (its code is already downloading in parallel: see the modulepreload links in each page).
+// Tabs opened in the background never paint, so a short timer starts the app there too.
+let started = false;
+const start = () => {
+  if (started) return;
+  started = true;
+  void import('./boot');
+};
+requestAnimationFrame(() => setTimeout(start, 0));
+setTimeout(start, 200);

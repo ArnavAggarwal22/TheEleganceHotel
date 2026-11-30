@@ -55,20 +55,6 @@ function head(page) {
   return lines.join('\n    ');
 }
 
-// Start downloading the app's start-up code right away (main.tsx only runs it after first paint)
-const manifest = JSON.parse(readFileSync(join(dist, '.vite', 'manifest.json'), 'utf8'));
-const bootFiles = new Set();
-const collect = (key) => {
-  const entry = manifest[key];
-  if (!entry || entry.file.endsWith('.html') || bootFiles.has(entry.file)) return;
-  bootFiles.add(entry.file);
-  (entry.imports || []).forEach(collect);
-};
-collect(Object.keys(manifest).find((k) => manifest[k].name === 'boot'));
-if (!bootFiles.size) throw new Error('The boot chunk (src/boot.tsx) is missing from the Vite manifest');
-const preloads = [...bootFiles].map((f) => `    <link rel="modulepreload" crossorigin href="/${f}" />`).join('\n');
-template = template.replace('</head>', `${preloads}\n  </head>`);
-
 const ROOT_TAG = '<div id="root"></div>';
 if (!template.includes(ROOT_TAG)) throw new Error('dist/index.html is missing <div id="root"></div>');
 

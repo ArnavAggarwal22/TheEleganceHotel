@@ -17,11 +17,13 @@ export default {
       letterSpacing: { luxe: '0.32em' },
       keyframes: {
         kenburns: { '0%': { transform: 'scale(1.0)' }, '100%': { transform: 'scale(1.12)' } },
+        marquee: { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(-50%)' } },
         shimmer: { '0%': { backgroundPosition: '-200% 0' }, '100%': { backgroundPosition: '200% 0' } },
         scrollcue: { '0%': { transform: 'translateY(-100%)' }, '100%': { transform: 'translateY(200%)' } },
       },
       animation: {
         kenburns: 'kenburns 14s ease-out forwards',
+        marquee: 'marquee 38s linear infinite',
         shimmer: 'shimmer 6s linear infinite',
         scrollcue: 'scrollcue 2.2s cubic-bezier(.6,0,.4,1) infinite',
       },

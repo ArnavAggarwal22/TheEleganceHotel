@@ -10,16 +10,16 @@ const Loader = () => (
   >
     <div className="flex flex-col items-center text-center">
       <motion.div
-        initial={{ opacity: 0, scale: 0.92, filter: 'blur(8px)' }}
-        animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-        transition={{ duration: 1.2, ease: EASE }}
+        initial={{ opacity: 0, scale: 0.94 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.9, ease: EASE }}
       >
         <Lockup className="w-[260px] sm:w-[340px]" />
       </motion.div>
       <motion.p
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.7, duration: 0.8, ease: EASE }}
+        transition={{ delay: 0.4, duration: 0.7, ease: EASE }}
         className="mt-5 font-display text-xl italic tracking-[0.08em] text-gold-light sm:text-2xl"
       >
         by Ambience

@@ -243,17 +243,14 @@ const Marquee = () => {
   const row = [...items, ...items];
   return (
     <div className="overflow-hidden border-y border-gold/20 bg-ink py-6 text-ivory">
-      <motion.div
-        className="flex w-max gap-12 whitespace-nowrap"
-        animate={{ x: ['0%', '-50%'] }}
-        transition={{ duration: 38, ease: 'linear', repeat: Infinity }}
-      >
+      {/* Pure CSS animation: runs on the GPU without JavaScript work every frame */}
+      <div aria-hidden="true" className="flex w-max animate-marquee gap-12 whitespace-nowrap motion-reduce:animate-none">
         {[...row, ...row].map((t, i) => (
           <span key={i} className="flex items-center gap-12 font-display text-3xl italic text-ivory/80 sm:text-4xl">
             {t} <span className="text-base not-italic text-gold">✦</span>
           </span>
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 };
@@ -425,9 +422,9 @@ const Testimonials = () => {
             <AnimatePresence mode="wait">
               <motion.figure
                 key={i}
-                initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, y: -24, filter: 'blur(6px)' }}
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -24 }}
                 transition={{ duration: 0.8, ease: EASE }}
               >
                 <blockquote className="font-display text-[1.9rem] italic leading-snug text-ink sm:text-[2.5rem]">

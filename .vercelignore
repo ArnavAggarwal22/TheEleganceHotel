@@ -6,3 +6,4 @@ dist/
 supabase/.temp/
 supabase/.branches/
 client_secret_*.json
+dist-server/

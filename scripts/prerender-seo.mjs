@@ -1,16 +1,20 @@
-// Runs after `vite build`. For every page in src/seo/site.ts it writes dist/<page>.html: the same
-// app, with that page's own <title>, description, canonical link, social tags, robots rule and
-// JSON-LD already in the HTML (so search engines and link previews see them without running
-// JavaScript). Also writes dist/404.html and dist/sitemap.xml.
+// Runs after `vite build` and the server build of src/entry-server.tsx. For every page in
+// src/seo/site.ts it writes dist/<page>.html: the same app, with that page's own <title>,
+// description, canonical link, social tags, robots rule and JSON-LD, and (for public pages) the
+// page's visible content already drawn into the HTML. Phones can show the page before the
+// JavaScript has downloaded, and search engines see the same content visitors do.
+// Also writes dist/404.html and dist/sitemap.xml.
 // Node 22.18+ runs the TypeScript import below directly.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   DEFAULT_IMAGE, HERO_PHOTO, NOT_FOUND, PAGES, SITE_URL, BUSINESS, canonicalFor, heroSrcSet, schemaGraph,
 } from '../src/seo/site.ts';
 
-const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const dist = join(root, 'dist');
+const { render: renderBody } = await import(pathToFileURL(join(root, 'dist-server', 'entry-server.js')).href);
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
 const START = '<!-- seo:start -->';
 const END = '<!-- seo:end -->';
@@ -51,10 +55,21 @@ function head(page) {
   return lines.join('\n    ');
 }
 
-const render = (page) => {
+const ROOT_TAG = '<div id="root"></div>';
+if (!template.includes(ROOT_TAG)) throw new Error('dist/index.html is missing <div id="root"></div>');
+
+// Pages drawn at build time. Not the booking page (its dates depend on today) and not private pages.
+const drawn = (page) => !page.noindex && page.path !== '/book';
+
+const render = async (page, url = page.path) => {
   const a = template.indexOf(START);
   const b = template.indexOf(END) + END.length;
-  return template.slice(0, a) + head(page) + template.slice(b);
+  let html = template.slice(0, a) + head(page) + template.slice(b);
+  if (drawn(page) || page === NOT_FOUND) {
+    const body = await renderBody(url);
+    html = html.replace(ROOT_TAG, `<div id="root">${body}</div>`);
+  }
+  return html;
 };
 
 const write = (rel, html) => {
@@ -63,10 +78,12 @@ const write = (rel, html) => {
   writeFileSync(file, html);
 };
 
+let drawnCount = 0;
 for (const page of PAGES) {
-  write(page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`, render(page));
+  write(page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`, await render(page));
+  if (drawn(page)) drawnCount++;
 }
-write('404.html', render(NOT_FOUND));
+write('404.html', await render(NOT_FOUND, '/this-page-does-not-exist'));
 
 const today = new Date().toISOString().slice(0, 10);
 const urls = PAGES.filter((p) => !p.noindex).map((p) =>
@@ -81,4 +98,4 @@ const urls = PAGES.filter((p) => !p.noindex).map((p) =>
 );
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
 
-console.log(`SEO: wrote ${PAGES.length} pages, 404.html and sitemap.xml (${urls.length} URLs) for ${SITE_URL}`);
+console.log(`SEO: wrote ${PAGES.length} pages (${drawnCount} with pre-built content), 404.html and sitemap.xml (${urls.length} URLs) for ${SITE_URL}`);

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/prerender-seo.mjs",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender-seo.mjs",
     "lint": "tsc -b --noEmit",
     "preview": "vite preview",
     "test:db": "node scripts/db-test/run.mjs"

@@ -225,16 +225,15 @@ is built, so it was left as a separate, planned piece of work rather than rushed
 
 ---
 
-## 8. Owner checklist: Google Search Console (about 15 minutes)
+## 8. Google Search Console (done 5 Dec 2026)
 
-1. Go to https://search.google.com/search-console and click **Add property** → **Domain** → `theelegancehotel.com`.
-2. Google shows a TXT record (`google-site-verification=…`). Add it where the domain's DNS is managed
-   (Vercel → Domains, or your registrar). Send me the record if you want me to add it through Vercel.
-3. Click **Verify**.
-4. **Sitemaps** → enter `sitemap.xml` → Submit.
-5. **URL inspection** → paste `https://www.theelegancehotel.com/` → **Request indexing**. Repeat for `/rooms`,
-   `/location`, `/contact`, `/about-us`.
-6. After a week, check **Pages** (indexing), **Enhancements** (structured data) and **Core Web Vitals**.
+- [x] Domain property `theelegancehotel.com` added and verified with a TXT record at Hostinger (where the
+      domain's DNS is managed; the site itself is hosted on Vercel).
+- [x] Sitemap `https://www.theelegancehotel.com/sitemap.xml` submitted: read successfully, 13 pages found.
+- [x] Home page inspected (already indexed, HTTPS OK) and re-indexing requested, so Google picks up the new
+      crest icon. Google updates the icon in results on its own schedule, usually within days to a couple of weeks.
+- [ ] Optional: **URL inspection** → **Request indexing** for `/rooms`, `/location`, `/contact`, `/about-us`.
+- [ ] After a week, check **Pages** (indexing), **Enhancements** (structured data) and **Core Web Vitals**.
 
 Submitting a sitemap helps Google find pages; it does not guarantee they are indexed or ranked.
 
@@ -283,6 +282,6 @@ images, name the files properly (for example `the-elegance-hotel-zirakpur-exteri
 
 ## 13. What I can do next without you
 
-- Add the GA4 ID or the Search Console TXT record as soon as you send them.
+- Add the GA4 ID as soon as you send it.
 - Replace photos and alt text once you share real photos.
 - Re-run Lighthouse after each change.

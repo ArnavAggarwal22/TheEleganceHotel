@@ -38,9 +38,8 @@ const Footer = () => (
     <div className="container border-t border-ivory/10 pb-28 pt-16 lg:pb-12">
       <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <Link to="/" aria-label="The Elegance Hotel by Ambience — home" className="inline-flex flex-col items-center">
-            <Lockup className="w-56" />
-            <span className="mt-3 font-display text-lg italic tracking-[0.06em] text-gold-light">by Ambience</span>
+          <Link to="/" aria-label="The Elegance Hotel by Ambience — home" className="inline-block">
+            <Lockup className="w-48" />
           </Link>
           <p className="mt-6 max-w-sm text-sm leading-relaxed">
             {HOTEL.fullName} — a 16-room hotel on the Ambala–Chandigarh Expressway in Zirakpur, run by the family behind{' '}

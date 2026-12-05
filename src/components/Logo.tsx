@@ -1,18 +1,20 @@
 import { Link } from 'react-router-dom';
-import monogram from '@/assets/brand/elegance-monogram.webp';
-import lockup from '@/assets/brand/elegance-lockup.webp';
+import crest from '@/assets/brand/elegance-crest.webp';
+import logo from '@/assets/brand/elegance-logo.webp';
 
 /**
- * Brand marks, cut from "The Elegance Hotel Gold Crest.png":
- *  - Crest  → the "E" medallion (for small spaces: navbar, icons)
- *  - Lockup → the full crest with "THE ELEGANCE HOTEL" wordmark
+ * Brand marks, cut from the official logo "Final Logo Elegance Hotel.png" (black background
+ * made transparent, colours unchanged):
+ *  - Crest  → the "E" crest on its own (for small spaces: navbar, icons)
+ *  - Lockup → the full logo: crest, "The Elegance Hotel" and "By Ambience"
  */
 export const Crest = ({ className = 'h-11 w-11' }: { className?: string }) => (
-  <img src={monogram} alt="" aria-hidden="true" width={160} height={160} draggable={false} className={`object-contain ${className}`} />
+  <img src={crest} alt="" aria-hidden="true" width={192} height={192} draggable={false} className={`object-contain ${className}`} />
 );
 
-export const Lockup = ({ className = 'w-64' }: { className?: string }) => (
-  <img src={lockup} alt="The Elegance Hotel" width={720} height={422} draggable={false} className={`h-auto object-contain ${className}`} />
+/** `eager` for pages where the logo is at the top of the screen; otherwise it loads when scrolled near. */
+export const Lockup = ({ className = 'w-64', eager = false }: { className?: string; eager?: boolean }) => (
+  <img src={logo} alt="The Elegance Hotel by Ambience" width={600} height={659} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} className={`h-auto object-contain ${className}`} />
 );
 
 const Logo = ({ tone = 'light', className = '' }: { tone?: 'light' | 'dark'; className?: string }) => (

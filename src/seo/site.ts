@@ -108,7 +108,7 @@ export interface PageSeo {
 }
 
 export const DEFAULT_IMAGE = `${SITE_URL}/og-logo.jpg`;
-export const LOGO_IMAGE = `${SITE_URL}/apple-touch-icon.png`;
+export const LOGO_IMAGE = `${SITE_URL}/logo.png`;
 
 export const PAGES: PageSeo[] = [
   {

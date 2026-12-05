@@ -90,7 +90,7 @@ const AdminLogin = () => {
       <div className="pointer-events-none absolute -left-40 -top-40 h-[480px] w-[480px] rounded-full bg-gold/10 blur-[120px]" />
       <div className="relative z-[2] w-full max-w-md bg-ivory p-8 sm:p-10">
         <div className="mb-8 flex flex-col items-center text-center">
-          <Lockup className="w-44" />
+          <Lockup className="w-44" eager />
           <p className="mt-5 text-[10px] font-semibold uppercase tracking-luxe text-gold-dark">Team sign-in</p>
         </div>
 
